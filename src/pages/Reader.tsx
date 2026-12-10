@@ -158,24 +158,56 @@ export default function Reader({ reading }: { reading: Reading }) {
     };
   }, [parallel, state.version, state.fontSize, frontMatter]);
 
+  // Keep the current number in step with what is on screen. A scroll listener is
+  // used instead of an IntersectionObserver so the number also updates when the
+  // last, short propositions of a section can never reach the top of the window.
   useEffect(() => {
     if (frontMatter) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (layoutAdjusting.current) return;
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-        const number = visible?.target.getAttribute("data-number");
-        if (!number || number === currentRef.current) return;
-        currentRef.current = number;
-        setCurrentNumber(number);
-        update({ lastProposition: number }, false);
-      },
-      { rootMargin: "-88px 0px -62% 0px", threshold: 0 },
-    );
-    document.querySelectorAll<HTMLElement>(".proposition").forEach((element) => observer.observe(element));
-    return () => observer.disconnect();
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      if (layoutAdjusting.current) return;
+      const elements = Array.from(document.querySelectorAll<HTMLElement>(".proposition"));
+      if (elements.length === 0) return;
+      const header = document.querySelector<HTMLElement>(".reader-header")?.offsetHeight ?? 72;
+      const atBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      let active = elements[0];
+      if (atBottom) {
+        active = elements[elements.length - 1];
+      } else {
+        const line = header + (window.innerHeight - header) * 0.3;
+        for (const element of elements) {
+          if (element.getBoundingClientRect().top <= line) active = element;
+          else break;
+        }
+      }
+      const number = active.dataset.number;
+      if (!number || number === currentRef.current) return;
+      currentRef.current = number;
+      setCurrentNumber(number);
+      update({ lastProposition: number }, false);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+    // Any reader input ends an automatic scroll, so tracking resumes at once.
+    const resume = () => {
+      layoutAdjusting.current = false;
+    };
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    window.addEventListener("wheel", resume, { passive: true });
+    window.addEventListener("touchstart", resume, { passive: true });
+    window.addEventListener("keydown", resume);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      window.removeEventListener("wheel", resume);
+      window.removeEventListener("touchstart", resume);
+      window.removeEventListener("keydown", resume);
+    };
   }, [section, frontMatter, update]);
 
   useEffect(() => {
