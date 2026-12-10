@@ -1536,6 +1536,136 @@ a {
   margin-top: 24px;
 }
 
+/* Citation panel */
+
+.cite-dialog {
+  width: min(600px, calc(100% - 32px));
+  max-width: 600px !important;
+  max-height: calc(100dvh - 32px);
+  display: block;
+  padding: 30px !important;
+  overflow-y: auto;
+}
+
+.cite-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.cite-options label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.cite-options select {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+}
+
+.cite-options select:disabled {
+  opacity: 0.6;
+}
+
+.cite-block {
+  margin-top: 26px;
+}
+
+.cite-block-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.cite-block-heading h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.cite-copy {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--paper);
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 450;
+  white-space: nowrap;
+  transition: background-color 140ms ease-out;
+}
+
+.cite-copy:hover {
+  background: var(--accent-wash);
+}
+
+.cite-quote,
+.cite-reference {
+  margin: 0;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: var(--paper);
+  font-family: var(--font-text);
+  font-size: 15px;
+  line-height: 1.65;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.cite-quote {
+  border-left: 3px solid var(--accent);
+  border-radius: 4px 12px 12px 4px;
+}
+
+.cite-styles {
+  display: inline-flex;
+  margin-bottom: 10px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--paper);
+}
+
+.cite-styles button {
+  min-height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.cite-styles button[aria-pressed="true"] {
+  color: var(--paper);
+  background: var(--accent);
+}
+
+@media (max-width: 767px) {
+  .cite-dialog {
+    width: calc(100% - 24px);
+    max-height: calc(100dvh - 24px);
+    padding: 24px 20px !important;
+  }
+}
+
 /* Responsive */
 
 @media (max-width: 1279px) {

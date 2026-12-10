@@ -1,4 +1,4 @@
-import { Bookmark, Link2 } from "lucide-react";
+import { Bookmark, Link2, Quote } from "lucide-react";
 import type { Proposition, Version, VersionId } from "@/types/book";
 
 type Props = {
@@ -9,6 +9,7 @@ type Props = {
   bookmarked: boolean;
   onBookmark: (number: string) => void;
   onCopy: (number: string) => void;
+  onCite: (number: string) => void;
   onFootnote: (id: string) => void;
 };
 
@@ -20,10 +21,10 @@ export function PropositionView({
   bookmarked,
   onBookmark,
   onCopy,
+  onCite,
   onFootnote,
 }: Props) {
   const markers = proposition.notes[activeVersion] ?? [];
-  const isFinal = proposition.number === "7";
 
   return (
     <article
@@ -41,7 +42,7 @@ export function PropositionView({
         >
           {proposition.number}
         </a>
-        {markers.map((note) => (
+        {markers.map(note => (
           <button
             className="footnote-marker"
             key={note.id}
@@ -53,36 +54,53 @@ export function PropositionView({
           </button>
         ))}
       </h2>
-      <div className={`proposition-body${versions.length > 1 ? " parallel-body" : ""}`}>
-        {versions.map((version) => (
+      <div
+        className={`proposition-body${versions.length > 1 ? " parallel-body" : ""}`}
+      >
+        {versions.map(version => (
           <div
             key={version.id}
             className="source-content"
             lang={version.language}
             data-version={version.id}
-            dangerouslySetInnerHTML={{ __html: proposition.content[version.id] }}
+            dangerouslySetInnerHTML={{
+              __html: proposition.content[version.id],
+            }}
           />
         ))}
       </div>
-      {!isFinal && (
-        <div className="proposition-tools" aria-label={`Tools for proposition ${proposition.number}`}>
-          <button
-            type="button"
-            onClick={() => onBookmark(proposition.number)}
-            aria-label={`${bookmarked ? "Remove" : "Add"} bookmark for proposition ${proposition.number}`}
-            aria-pressed={bookmarked}
-          >
-            <Bookmark aria-hidden="true" size={17} strokeWidth={1.4} fill={bookmarked ? "currentColor" : "none"} />
-          </button>
-          <button
-            type="button"
-            onClick={() => onCopy(proposition.number)}
-            aria-label={`Copy direct link to proposition ${proposition.number}`}
-          >
-            <Link2 aria-hidden="true" size={17} strokeWidth={1.4} />
-          </button>
-        </div>
-      )}
+      <div
+        className="proposition-tools"
+        aria-label={`Tools for proposition ${proposition.number}`}
+      >
+        <button
+          type="button"
+          onClick={() => onBookmark(proposition.number)}
+          aria-label={`${bookmarked ? "Remove" : "Add"} bookmark for proposition ${proposition.number}`}
+          aria-pressed={bookmarked}
+        >
+          <Bookmark
+            aria-hidden="true"
+            size={17}
+            strokeWidth={1.4}
+            fill={bookmarked ? "currentColor" : "none"}
+          />
+        </button>
+        <button
+          type="button"
+          onClick={() => onCopy(proposition.number)}
+          aria-label={`Copy direct link to proposition ${proposition.number}`}
+        >
+          <Link2 aria-hidden="true" size={17} strokeWidth={1.4} />
+        </button>
+        <button
+          type="button"
+          onClick={() => onCite(proposition.number)}
+          aria-label={`Cite proposition ${proposition.number}`}
+        >
+          <Quote aria-hidden="true" size={16} strokeWidth={1.4} />
+        </button>
+      </div>
     </article>
   );
 }

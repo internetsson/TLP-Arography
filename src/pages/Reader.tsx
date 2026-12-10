@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useLocation, useNavigate, useParams } from "react-router";
 import { ChapterRail } from "@/components/ChapterRail";
 import { ContentsDrawer } from "@/components/ContentsDrawer";
+import { CiteDialog } from "@/components/CiteDialog";
 import { FootnoteDialog } from "@/components/FootnoteDialog";
 import { PropositionView } from "@/components/PropositionView";
 import { ReaderHeader } from "@/components/ReaderHeader";
@@ -30,6 +31,7 @@ export default function Reader({ reading }: { reading: Reading }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [noteId, setNoteId] = useState<string | null>(null);
   const [toast, setToast] = useState("");
+  const [citeNumber, setCiteNumber] = useState<string | null>(null);
   const initialRoute = useRef(true);
   const previousRouteSection = useRef<number | null>(null);
   const layoutAdjusting = useRef(false);
@@ -338,6 +340,7 @@ export default function Reader({ reading }: { reading: Reading }) {
                   bookmarked={state.bookmarks.includes(proposition.number)}
                   onBookmark={toggleBookmark}
                   onCopy={copyLink}
+                  onCite={setCiteNumber}
                   onFootnote={openFootnote}
                 />
               ))}
@@ -384,6 +387,7 @@ export default function Reader({ reading }: { reading: Reading }) {
         onUpdate={update}
       />
       <FootnoteDialog noteId={noteId} onClose={() => setNoteId(null)} />
+      <CiteDialog number={citeNumber} initialVersion={state.version} onClose={() => setCiteNumber(null)} />
       {toast && <div className="reader-toast" role="status">{toast}</div>}
     </div>
   );
