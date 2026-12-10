@@ -1,4 +1,4 @@
-import { Columns3, List, Moon, Settings2, Sun } from "lucide-react";
+import { BookA, Columns3, List, Moon, Settings2, Sun } from "lucide-react";
 import type { ReadingState } from "@/types/book";
 
 type Props = {
@@ -22,6 +22,10 @@ export function ReaderHeader({ state, wide, onContents, onSettings, onParallel, 
           <List aria-hidden="true" size={18} strokeWidth={1.6} />
           <span>Contents</span>
         </button>
+        <a className="text-control terms-control" href="#/glossary" aria-label="Key terms glossary" title="Key terms glossary">
+          <BookA aria-hidden="true" size={18} strokeWidth={1.6} />
+          <span>Key terms</span>
+        </a>
         {wide && (
           <button
             className="text-control parallel-control"

@@ -6,6 +6,8 @@ import { ChapterRail } from "@/components/ChapterRail";
 import { ContentsDrawer } from "@/components/ContentsDrawer";
 import { CiteDialog } from "@/components/CiteDialog";
 import { FootnoteDialog } from "@/components/FootnoteDialog";
+import { GlossaryPage } from "@/components/GlossaryPage";
+import { TermBar } from "@/components/TermBar";
 import { PropositionView } from "@/components/PropositionView";
 import { ReaderHeader } from "@/components/ReaderHeader";
 import { SettingsDialog } from "@/components/SettingsDialog";
@@ -15,11 +17,19 @@ import {
   getProposition,
   getSectionPropositions,
   isPropositionNumber,
+  propositions,
 } from "@/data/book";
+import { countMatches, glossaryMap, termPattern } from "@/data/glossary";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import type { useReadingState } from "@/hooks/useReadingState";
 
 type Reading = ReturnType<typeof useReadingState>;
+
+const glossaryFrontMatter = {
+  title: "Key terms",
+  subtitle: "Wittgenstein’s vocabulary across the German and both translations",
+  html: "",
+};
 
 export default function Reader({ reading }: { reading: Reading }) {
   const { state, update, toggleBookmark } = reading;
@@ -38,7 +48,22 @@ export default function Reader({ reading }: { reading: Reading }) {
   const layoutState = useRef<{ parallel: boolean; version: string; fontSize: number } | null>(null);
 
   const frontMatterSlug = location.pathname.startsWith("/frontmatter/") ? params.slug : undefined;
-  const frontMatter = frontMatterSlug ? book.frontMatter[frontMatterSlug] : undefined;
+  const isGlossary = location.pathname === "/glossary";
+  const frontMatter = isGlossary
+    ? glossaryFrontMatter
+    : frontMatterSlug
+      ? book.frontMatter[frontMatterSlug]
+      : undefined;
+  const activeTerm = state.term ? glossaryMap.get(state.term) : undefined;
+  const termOccurrences = useMemo(
+    () =>
+      activeTerm
+        ? propositions
+            .filter((item) => countMatches(item.text.german, termPattern(activeTerm, "german")) > 0)
+            .map((item) => item.number)
+        : [],
+    [activeTerm],
+  );
   const requestedNumber = isPropositionNumber(params.number)
     ? params.number
     : isPropositionNumber(params.section)
@@ -65,16 +90,19 @@ export default function Reader({ reading }: { reading: Reading }) {
 
   const paragraph = new URLSearchParams(location.search).get("p");
   useEffect(() => {
-    if (!frontMatterSlug) return;
+    if (!frontMatterSlug && !isGlossary) return;
+    const termId = new URLSearchParams(location.search).get("term");
     const frame = requestAnimationFrame(() => {
       const target = paragraph
         ? document.querySelector<HTMLElement>(`.frontmatter-document [data-para="${CSS.escape(paragraph)}"]`)
-        : null;
+        : termId
+          ? document.getElementById(`term-${termId}`)
+          : null;
       if (target) target.scrollIntoView({ behavior: "auto", block: "start" });
       else window.scrollTo({ top: 0, behavior: "auto" });
     });
     return () => cancelAnimationFrame(frame);
-  }, [frontMatterSlug, paragraph]);
+  }, [frontMatterSlug, isGlossary, paragraph, location.search]);
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", state.theme === "dark");
@@ -295,11 +323,25 @@ export default function Reader({ reading }: { reading: Reading }) {
         {frontMatter ? (
           <article className="frontmatter-document">
             <header className="frontmatter-heading">
-              <a className="quiet-link" href="#/p/1">Back to the text</a>
+              <a className="quiet-link" href={`#/p/${state.lastProposition}`}>Back to the text</a>
               <h1>{frontMatter.title}</h1>
               {frontMatter.subtitle && <p>{frontMatter.subtitle}</p>}
             </header>
-            <div className="source-content" dangerouslySetInnerHTML={{ __html: frontMatter.html }} />
+            {isGlossary ? (
+              <GlossaryPage
+                activeTerm={state.term}
+                onHighlight={(term) => {
+                  const first = propositions.find(
+                    (item) => countMatches(item.text.german, termPattern(term, "german")) > 0,
+                  );
+                  update({ term: term.id });
+                  navigate(`/p/${first?.number ?? state.lastProposition}`);
+                }}
+                onClear={() => update({ term: null })}
+              />
+            ) : (
+              <div className="source-content" dangerouslySetInnerHTML={{ __html: frontMatter.html }} />
+            )}
           </article>
         ) : (
           <>
@@ -341,6 +383,7 @@ export default function Reader({ reading }: { reading: Reading }) {
                   onBookmark={toggleBookmark}
                   onCopy={copyLink}
                   onCite={setCiteNumber}
+                  term={activeTerm}
                   onFootnote={openFootnote}
                 />
               ))}
@@ -386,6 +429,16 @@ export default function Reader({ reading }: { reading: Reading }) {
         parallelAvailable={wide}
         onUpdate={update}
       />
+      {activeTerm && !frontMatter && (
+        <TermBar
+          term={activeTerm}
+          occurrences={termOccurrences}
+          currentNumber={currentNumber}
+          version={state.version}
+          parallel={parallel}
+          onClose={() => update({ term: null })}
+        />
+      )}
       <FootnoteDialog noteId={noteId} onClose={() => setNoteId(null)} />
       <CiteDialog number={citeNumber} initialVersion={state.version} onClose={() => setCiteNumber(null)} />
       {toast && <div className="reader-toast" role="status">{toast}</div>}

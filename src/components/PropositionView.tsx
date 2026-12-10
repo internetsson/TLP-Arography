@@ -1,4 +1,5 @@
 import { Bookmark, Link2, Quote } from "lucide-react";
+import { highlightHtml, termPattern, type GlossaryTerm } from "@/data/glossary";
 import type { Proposition, Version, VersionId } from "@/types/book";
 
 type Props = {
@@ -10,6 +11,7 @@ type Props = {
   onBookmark: (number: string) => void;
   onCopy: (number: string) => void;
   onCite: (number: string) => void;
+  term?: GlossaryTerm;
   onFootnote: (id: string) => void;
 };
 
@@ -22,6 +24,7 @@ export function PropositionView({
   onBookmark,
   onCopy,
   onCite,
+  term,
   onFootnote,
 }: Props) {
   const markers = proposition.notes[activeVersion] ?? [];
@@ -64,7 +67,9 @@ export function PropositionView({
             lang={version.language}
             data-version={version.id}
             dangerouslySetInnerHTML={{
-              __html: proposition.content[version.id],
+              __html: term
+                ? highlightHtml(proposition.content[version.id], termPattern(term, version.id))
+                : proposition.content[version.id],
             }}
           />
         ))}

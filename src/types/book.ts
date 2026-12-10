@@ -55,4 +55,6 @@ export type ReadingPreferences = {
 export type ReadingState = ReadingPreferences & {
   bookmarks: string[];
   lastProposition: string;
+  /** Glossary term highlighted in the text, if any. */
+  term: string | null;
 };

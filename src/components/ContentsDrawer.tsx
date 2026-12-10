@@ -18,6 +18,7 @@ for (const proposition of propositions) {
 }
 
 const frontMatterLinks = [
+  ["#/glossary", "Key terms glossary"],
   ["introduction", "Introduction by Bertrand Russell"],
   ["dedication", "Dedication"],
   ["prefgerman", "Vorwort (German preface)"],
@@ -177,11 +178,11 @@ export function ContentsDrawer({ open, onOpenChange, currentNumber, state }: Pro
                     ))}
                   </ul>
                   <div className="frontmatter-links">
-                    <h3>Prefaces and introduction</h3>
+                    <h3>Glossary, prefaces and introduction</h3>
                     <ul>
                       {frontMatterLinks.map(([slug, title]) => (
                         <li key={slug}>
-                          <a href={`#/frontmatter/${slug}`} onClick={close}>{title}</a>
+                          <a href={slug.startsWith("#") ? slug : `#/frontmatter/${slug}`} onClick={close}>{title}</a>
                         </li>
                       ))}
                     </ul>

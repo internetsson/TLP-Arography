@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { propositionNumbers } from "@/data/book";
+import { glossaryMap } from "@/data/glossary";
 import type { ReadingState } from "@/types/book";
 
 // Reading state lives in this browser only. The site is served as static files
@@ -16,6 +17,7 @@ const defaultState: ReadingState = {
   version: "pmc",
   parallel: false,
   lastProposition: "1",
+  term: null,
 };
 
 function readLocalState(): ReadingState {
@@ -35,6 +37,7 @@ function readLocalState(): ReadingState {
             (item: unknown) => typeof item === "string" && propositionNumbers.has(item),
           )
         : [],
+      term: typeof saved.term === "string" && glossaryMap.has(saved.term) ? saved.term : null,
     };
   } catch {
     return defaultState;
