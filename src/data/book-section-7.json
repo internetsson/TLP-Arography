@@ -1,0 +1,19 @@
+[
+ {
+  "number": "7",
+  "section": 7,
+  "level": 0,
+  "parent": null,
+  "content": {
+   "german": "<div class=\"source-block\">Wovon man nicht sprechen kann, darüber muss man schweigen.</div>",
+   "ogden": "<div class=\"source-block\">Whereof one cannot speak, thereof one must be silent.</div>",
+   "pmc": "<div class=\"source-block\">What we cannot speak about we must pass over in silence.</div>"
+  },
+  "text": {
+   "german": "Wovon man nicht sprechen kann, darüber muss man schweigen.",
+   "ogden": "Whereof one cannot speak, thereof one must be silent.",
+   "pmc": "What we cannot speak about we must pass over in silence."
+  },
+  "notes": {}
+ }
+]
