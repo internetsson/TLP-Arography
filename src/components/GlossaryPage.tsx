@@ -1,6 +1,6 @@
 import { Highlighter, X } from "lucide-react";
 import { propositions } from "@/data/book";
-import { countMatches, glossary, termPattern, type GlossaryTerm } from "@/data/glossary";
+import { countMatches, glossary, type GlossaryTerm } from "@/data/glossary";
 
 type Props = {
   activeTerm: string | null;
@@ -11,7 +11,7 @@ type Props = {
 const occurrenceCounts = new Map(
   glossary.map((term) => [
     term.id,
-    propositions.filter((item) => countMatches(item.text.german, termPattern(term, "german")) > 0).length,
+    propositions.filter((item) => countMatches(item.text.german, term, "german") > 0).length,
   ]),
 );
 

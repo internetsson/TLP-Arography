@@ -19,7 +19,7 @@ import {
   isPropositionNumber,
   propositions,
 } from "@/data/book";
-import { countMatches, glossaryMap, termPattern } from "@/data/glossary";
+import { countMatches, glossaryMap } from "@/data/glossary";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import type { useReadingState } from "@/hooks/useReadingState";
 
@@ -59,7 +59,7 @@ export default function Reader({ reading }: { reading: Reading }) {
     () =>
       activeTerm
         ? propositions
-            .filter((item) => countMatches(item.text.german, termPattern(activeTerm, "german")) > 0)
+            .filter((item) => countMatches(item.text.german, activeTerm, "german") > 0)
             .map((item) => item.number)
         : [],
     [activeTerm],
@@ -332,7 +332,7 @@ export default function Reader({ reading }: { reading: Reading }) {
                 activeTerm={state.term}
                 onHighlight={(term) => {
                   const first = propositions.find(
-                    (item) => countMatches(item.text.german, termPattern(term, "german")) > 0,
+                    (item) => countMatches(item.text.german, term, "german") > 0,
                   );
                   update({ term: term.id });
                   navigate(`/p/${first?.number ?? state.lastProposition}`);

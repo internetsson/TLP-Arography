@@ -9,11 +9,15 @@ export type GlossaryTerm = {
   keyPassages: string[];
   /** Patterns (case-insensitive, matched at a word start) for each version. */
   patterns: Record<VersionId, string>;
+  /** Matches preceded by this text are skipped, per version. */
+  excludeAfter?: Partial<Record<VersionId, string>>;
 };
 
-// A letter may not precede a match, so compounds such as "Elementarsatz" are not
-// counted as "Satz", nor "unsinnig" as "Sinn".
-const W = "(?<![\\p{L}\\-])";
+// Every pattern must start a word: a letter or hyphen may not come before it, so
+// compounds such as "Elementarsatz" are not counted as "Satz", nor "unsinnig" as
+// "Sinn". This is checked in code rather than with a regex lookbehind, which
+// older phone browsers (Safari before iOS 16.4) cannot parse.
+const W = "";
 const E = "(?![\\p{L}])";
 
 export const glossary: GlossaryTerm[] = [
@@ -52,9 +56,10 @@ export const glossary: GlossaryTerm[] = [
     keyPassages: ["1.1", "2", "2.034", "2.141"],
     patterns: {
       german: `${W}Tatsache\\p{L}*`,
-      ogden: `${W}(?<!atomic )facts?${E}`,
+      ogden: `${W}facts?${E}`,
       pmc: `${W}facts?${E}`,
     },
+    excludeAfter: { ogden: "atomic " },
   },
   {
     id: "gegenstand",
@@ -255,30 +260,63 @@ export const glossary: GlossaryTerm[] = [
 
 export const glossaryMap = new Map(glossary.map((term) => [term.id, term]));
 
-const cache = new Map<string, RegExp>();
-export function termPattern(term: GlossaryTerm, version: VersionId) {
+const cache = new Map<string, RegExp | null>();
+function compiled(term: GlossaryTerm, version: VersionId) {
   const key = `${term.id}:${version}`;
-  let pattern = cache.get(key);
-  if (!pattern) {
-    pattern = new RegExp(term.patterns[version], "giu");
+  if (!cache.has(key)) {
+    let pattern: RegExp | null = null;
+    try {
+      pattern = new RegExp(term.patterns[version], "giu");
+    } catch {
+      // A browser that cannot parse the pattern simply shows no highlights.
+    }
     cache.set(key, pattern);
   }
-  return pattern;
+  return cache.get(key) ?? null;
 }
 
-export function countMatches(text: string, pattern: RegExp) {
+const letterOrHyphen = /[\p{L}-]/u;
+
+/** Start and end offsets of each whole-word match of a term in plain text. */
+export function findMatches(text: string, term: GlossaryTerm, version: VersionId) {
+  const pattern = compiled(term, version);
+  if (!pattern) return [];
+  const exclude = term.excludeAfter?.[version];
+  const found: Array<[number, number]> = [];
   pattern.lastIndex = 0;
-  return text.match(pattern)?.length ?? 0;
+  for (let match = pattern.exec(text); match; match = pattern.exec(text)) {
+    if (match[0] === "") {
+      pattern.lastIndex += 1;
+      continue;
+    }
+    const start = match.index;
+    const before = start > 0 ? text[start - 1] : "";
+    if (before && letterOrHyphen.test(before)) continue;
+    if (exclude && text.slice(Math.max(0, start - exclude.length), start).toLowerCase() === exclude) continue;
+    found.push([start, start + match[0].length]);
+  }
+  return found;
+}
+
+export function countMatches(text: string, term: GlossaryTerm, version: VersionId) {
+  return findMatches(text, term, version).length;
 }
 
 /** Wraps matches in <mark>, leaving HTML tags untouched. */
-export function highlightHtml(html: string, pattern: RegExp) {
+export function highlightHtml(html: string, term: GlossaryTerm, version: VersionId) {
   return html
     .split(/(<[^>]+>)/)
     .map((part) => {
       if (part.startsWith("<")) return part;
-      pattern.lastIndex = 0;
-      return part.replace(pattern, (match) => `<mark class="term-mark">${match}</mark>`);
+      const matches = findMatches(part, term, version);
+      if (matches.length === 0) return part;
+      let out = "";
+      let cursor = 0;
+      for (const [start, end] of matches) {
+        out += `${part.slice(cursor, start)}<mark class="term-mark">${part.slice(start, end)}</mark>`;
+        cursor = end;
+      }
+      return out + part.slice(cursor);
     })
     .join("");
 }

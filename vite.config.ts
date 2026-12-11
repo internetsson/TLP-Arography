@@ -16,6 +16,8 @@ export default defineConfig({
     },
   },
   build: {
+    // Older phones (iOS 14+, Android Chrome 87+) still get working JavaScript.
+    target: ["es2020", "safari14", "chrome87", "firefox78", "edge88"],
     outDir: path.resolve(__dirname, "dist"),
     emptyOutDir: true,
     rollupOptions: {

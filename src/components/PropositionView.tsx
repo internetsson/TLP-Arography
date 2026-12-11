@@ -1,5 +1,5 @@
 import { Bookmark, Link2, Quote } from "lucide-react";
-import { highlightHtml, termPattern, type GlossaryTerm } from "@/data/glossary";
+import { highlightHtml, type GlossaryTerm } from "@/data/glossary";
 import type { Proposition, Version, VersionId } from "@/types/book";
 
 type Props = {
@@ -68,7 +68,7 @@ export function PropositionView({
             data-version={version.id}
             dangerouslySetInnerHTML={{
               __html: term
-                ? highlightHtml(proposition.content[version.id], termPattern(term, version.id))
+                ? highlightHtml(proposition.content[version.id], term, version.id)
                 : proposition.content[version.id],
             }}
           />
