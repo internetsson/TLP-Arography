@@ -11,7 +11,7 @@ A reading edition of Ludwig Wittgenstein’s *Tractatus Logico-Philosophicus*: a
 - Side-by-side reading of all three versions on wide screens; a version switcher on phones
 - Original formulas, truth tables, footnotes, and diagrams
 - Text size, light and dark modes, reduced-motion support, and keyboard navigation
-- Installable as an app, with the text cached for offline reading
+- Installable as an app, with the text, fonts and diagrams cached so repeat visits load quickly
 
 ## How it’s hosted
 
